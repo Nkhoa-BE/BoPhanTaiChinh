@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quản lý Hóa đơn — Nâng cấp v3 (Đã kết hợp)</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+/* PHONG CÁCH CSS V2 (LÀM NỀN TẢNG) */
+:root {
+  --accent: #0b74de;
+  --bg: #f7f9fc;
+  --card: #fff;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --border-color: #eef3fb;
+  
+  --green-bg: #d1e7dd;
+  --green-text: #0f5132;
+  --yellow-bg: #fff3cd;
+  --yellow-text: #664d03;
+  --blue-bg: #cfe2ff;
+  --blue-text: #084298;
+  --red-bg: #f8d7da;
+  --red-text: #842029;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: #333;
+}
+.container {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+/* THẺ THỐNG KÊ (Stat Cards) TỪ V2 */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--border-color);
+}
+.stat-card .icon-wrapper {
+  font-size: 24px;
+  padding: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stat-card .info strong {
+  font-size: 24px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 4px;
+}
+.stat-card .info span {
+  font-size: 14px;
+  color: #666;
+}
+.stat-card .info .subtext {
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.stat-card.blue .icon-wrapper { background: #e7f3ff; color: #0b74de; }
+.stat-card.yellow .icon-wrapper { background: var(--yellow-bg); color: var(--yellow-text); }
+.stat-card.green .icon-wrapper { background: var(--green-bg); color: var(--green-text); }
+.stat-card.purple .icon-wrapper { background: #f3e5f5; color: #8e24aa; }
+
+/* BỔ SUNG CSS TỪ V1 (CHO FORM, LOGS, V.V.) */
+.card {
+  background: var(--card);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  border: 1px solid var(--border-color);
+}
+.row { display:flex; gap:16px; flex-wrap:wrap; }
+.col { flex:1; min-width:160px; }
+label { display:block; font-size:13px; color:#666; margin-bottom: 6px; font-weight: 500;}
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: 14px;
+}
+input, select, textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #dbe4f0;
+  width: 100%;
+  box-sizing: border-box;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(11, 116, 222, 0.15);
+}
+.btn {
+  cursor: pointer;
+  border: 0;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+.btn:hover { opacity: 0.9; }
+.btn i { margin-right: 6px; }
+.btn-primary { background: var(--accent); color: #fff; border: none; }
+.btn-ghost { background: transparent; border: 1px solid #dbe4f0; color: #333; }
+.btn-danger { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-text); }
+.actions-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* TABS TỪ V2 */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border-color);
+}
+.tab-btn {
+  padding: 10px 18px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  transform: translateY(2px);
+}
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-btn .badge {
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #eee;
+  margin-left: 6px;
+}
+.tab-btn.active .badge {
+  background: var(--blue-bg);
+  color: var(--blue-text);
+}
+
+/* BẢNG (TABLE) TỪ V2 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+th, td {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  font-size: 14px;
+  vertical-align: middle;
+}
+th {
+  background: #fcfdff;
+  color: #888;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+tr:last-child td { border-bottom: 0; }
+tr:hover { background: #f7f9fc; }
+.student-info strong { font-weight: 600; color: #222; }
+.student-info .small { font-size: 13px; color: #777; }
+.amount { font-weight: 700; color: #111; }
+.actions-cell { display: flex; gap: 8px; }
+
+/* TRẠNG THÁI (STATUS) - KẾT HỢP V1 VÀ V2 */
+.status {
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  text-align: center;
+}
+.s-pending { background: var(--yellow-bg); color: var(--yellow-text); } /* Dùng cho Issued */
+.s-paid { background: var(--green-bg); color: var(--green-text); }
+.s-draft { background: #e0e0e0; color: #444; } /* Tùy chỉnh */
+.s-overdue { background: var(--red-bg); color: var(--red-text); }
+
+/* CÁC THÀNH PHẦN KHÁC TỪ V1 */
+.log {
+  font-size: 13px;
+  max-height: 180px;
+  overflow: auto;
+  background: #fcfdff;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  line-height: 1.6;
+}
+.alert {
+  background: var(--yellow-bg);
+  color: var(--yellow-text);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--yellow-text);
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.qr {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f6fb;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+  color: #777;
+  border: 1px solid var(--border-color);
+}
+.small-text { font-size:12px; color:#777; margin-top: 8px; }
+
+@media(max-width:768px){.row{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Quản lý Hóa đơn Ký túc xá</h2>
+
+  <div class="stat-cards">
+    <div class="stat-card blue">
+      <div class="info">
+        <strong id="statTotal">0</strong>
+        <span>Tổng phiếu</span>
+      </div>
+      <div class="icon-wrapper"><i class="fa-solid fa-file-invoice"></i></div>
+    </div>
+    
+    <div class="stat-card yellow">
+      <div class="info">
+        <strong id="statPending">0</strong>
+        <span>Chưa thanh toán</span>
+        <div class="subtext" id="statPendingAmount">0 đ</div>
+      </div>
+      <div class="icon-wrapper"><i class="fa-solid fa-clock"></i></div>
+    </div>
+    
+    <div class="stat-card green">
+      <div class="info">
+        <strong id="statPaid">0</strong>
+        <span>Đã thanh toán</span>
+        <div class="subtext" id="statPaidAmount">0 đ</div>
+      </div>
+      <div class="icon-wrapper"><i class="fa-solid fa-check-circle"></i></div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="info">
+        <strong id="statRevenue">0 đ</strong>
+        <span>Tổng doanh thu</span>
+        <div class="subtext">(Đã xác nhận)</div>
+      </div>
+      <div class="icon-wrapper"><i class="fa-solid fa-dollar-sign"></i></div>
+    </div>
+  </div>
+  
+  <div class="actions-bar">
+    <h3><i class="fa-solid fa-list-check" style="color:var(--accent); margin-right: 8px;"></i>Danh sách Phiếu Báo Phí</h3>
+    <div style="display:flex; gap: 12px;">
+      <button class="btn btn-primary" id="btnNew"><i class="fa-solid fa-plus"></i> Tạo phiếu mới</button>
+      <button class="btn btn-ghost" id="btnExport"><i class="fa-solid fa-file-csv"></i> Xuất CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong><i class="fa-solid fa-filter"></i> Bộ lọc chi tiết</strong>
+    <div class="row" style="margin-top:16px">
+      <div class="col"><label>Kỳ</label><select id="filterTerm"><option value="">--Tất cả--</option><option>2025-Kỳ1</option><option>2025-Kỳ2</option></select></div>
+      <div class="col"><label>Khu nhà</label><select id="filterBuilding"><option value="">--Tất cả--</option><option>Khu A</option><option>Khu B</option></select></div>
+      <div class="col"><label>Phòng</label><input id="filterRoom" placeholder="VD: A101" /></div>
+      <div class="col"><label>Khoa</label><select id="filterDept"><option value="">--Tất cả--</option><option>CNTT</option><option>Kinh tế</option></select></div>
+      <div class="col"><label>MSSV</label><input id="filterMSSV" placeholder="VD: 2374802010017" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-status="all">
+        Tất cả <span class="badge" id="badgeAll">0</span>
+      </button>
+      <button class="tab-btn" data-status="Pending">
+        Chưa thanh toán <span class="badge" id="badgePending">0</span>
+      </button>
+      <button class="tab-btn" data-status="Paid">
+        Đã thanh toán <span class="badge" id="badgePaid">0</span>
+      </button>
+      <button class="tab-btn" data-status="Draft">
+        Nháp <span class="badge" id="badgeDraft">0</span>
+      </button>
+    </div>
+
+    <table id="invoicesTable">
+      <thead>
+        <tr>
+          <th>Mã phiếu</th>
+          <th>Sinh viên</th>
+          <th>Loại phí</th>
+          <th>Số tiền</th>
+          <th>Hạn nộp</th>
+          <th>Trạng thái</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        </tbody>
+    </table>
+  </div>
+  
+  <div class="card">
+    <strong><i class="fa-solid fa-pen-to-square"></i> Chi tiết Phiếu / Xem & Chỉnh sửa</strong>
+    <div class="row" style="margin-top:16px">
+      <div class="col" style="flex-grow: 3;">
+        <div class="row">
+          <div class="col"><label>Mã phiếu (read-only)</label><input id="invId" readonly/></div>
+          <div class="col"><label>Tên sinh viên</label><input id="invName"/></div>
+          <div class="col"><label>MSSV</label><input id="invMSSV"/></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <div class="col"><label>Loại phí</label><input id="invType" placeholder="VD: Tiền phòng"/></div>
+          <div class="col"><label>Khu / Phòng</label><input id="invLocation" placeholder="VD: Khu A / A101"/></div>
+          <div class="col"><label>Hạn nộp</label><input id="invDue" type="date"/></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <div class="col"><label>Số tiền</label><input id="invAmount" type="number"/></div>
+          <div class="col"><label>Giảm trừ</label><input id="invDiscount" type="number"/></div>
+          <div class="col"><label>Phạt trả chậm</label><input id="invPenalty" type="number"/></div>
+          <div class="col"><label>Trạng thái</label>
+            <select id="invStatus">
+              <option value="Draft">Nháp</option>
+              <option value="Issued">Đã phát hành</option>
+              <option value="Paid">Đã thanh toán</option>
+              <option value="Overdue">Quá hạn</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="min-width: 200px; flex-grow: 1;">
+        <label>Link thanh toán / QR</label>
+        <div class="qr" id="qrArea">Chưa sinh QR</div>
+        <div class="row" style="margin-top:16px; gap: 8px;">
+          <button class="btn btn-primary" id="btnSave"><i class="fa-solid fa-save"></i> Lưu</button>
+          <button class="btn btn-ghost" id="btnGenQR"><i class="fa-solid fa-qrcode"></i> Sinh QR</button>
+          <button class="btn btn-ghost" id="btnSend"><i class="fa-solid fa-paper-plane"></i> Gửi</button>
+        </div>
+        <button class="btn btn-danger" id="btnMarkPaid" style="width:100%; margin-top: 8px;"><i class="fa-solid fa-check"></i> Đánh dấu Đã trả</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong><i class="fa-solid fa-receipt"></i> Giao dịch & Đối chiếu</strong>
+    <div class="row" style="margin-top:16px">
+      <div class="col">
+        <label>Thêm giao dịch (mô phỏng)</label>
+        <input id="txMSSV" placeholder="MSSV" />
+        <input id="txAmount" placeholder="Số tiền" style="margin-top:8px"/>
+        <input id="txDate" type="date" style="margin-top:8px"/>
+        <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnAddTx">Thêm giao dịch</button>
+          <button class="btn btn-ghost" id="btnAutoMatch">Tự động đối chiếu</button>
+        </div>
+        <div class="alert small-text" id="txAlert" style="display:none;">Giao dịch trùng lặp sẽ được gắn cờ</div>
+      </div>
+      <div class="col">
+        <label>Danh sách giao dịch</label>
+        <div class="log" id="txList"></div>
+      </div>
+      <div class="col">
+        <label>Lịch sử hoạt động / Logs</label>
+        <div class="log" id="activityLog"></div>
+      </div>
+    </div>
+  </div>
+
+</div> <script>
+// -------------------- JS KẾT HỢP V3 --------------------
+const STORAGE_KEY = 'demo_invoices_v4_combined';
+
+// LẤY STATE PHỨC TẠP TỪ V1
+let state = {
+  invoices: [
+    {id:'INV001', name:'Nguyễn Văn A', mssv:'2374802010017', term:'2025-Kỳ1', building:'Khu A', room:'A101', dept:'CNTT', type: 'Tiền phòng', amount:1200000, discount:0, penalty:0, due:'2025-11-30', status:'Draft', qr:'', sentHistory:[], edits:[]},
+    {id:'INV002', name:'Trần Thị B', mssv:'2374802010024', term:'2025-Kỳ1', building:'Khu B', room:'B203', dept:'Kinh tế', type: 'Tiền điện', amount:150000, discount:0, penalty:0, due:'2025-11-25', status:'Issued', qr:'', sentHistory:[], edits:[]},
+    {id:'HD003', name:'Trần Thị B', mssv:'2374802010024', term:'2025-Kỳ1', building:'Khu B', room:'B203', dept:'Kinh tế', type: 'Tiền nước', amount: 80000, due: '2024-05-10', status: 'Issued' },
+    {id:'HD004', name:'Nguyễn Văn A', mssv:'2374802010017', term:'2025-Kỳ1', building:'Khu A', room:'A101', dept:'CNTT', type: 'Tiền phòng', amount: 400000, due: '2025-04-11', status: 'Overdue' },
+    {id:'HD005', name:'Phạm Văn C', mssv:'2374802010055', term:'2025-Kỳ1', building:'Khu A', room:'A102', dept:'CNTT', type: 'Tiền phòng', amount: 400000, due: '2025-04-11', status: 'Paid' },
+  ],
+  transactions: [],
+  logs: [],
+  currentFilter: 'all' // Thêm state cho Tabs từ V2
+};
+
+function $(id){return document.getElementById(id);}
+function formatVND(n){ return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n); }
+function generateId(prefix='INV'){ return prefix + String(Date.now()).slice(-6); }
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw) {
+    state = JSON.parse(raw);
+    if (!state.currentFilter) state.currentFilter = 'all'; // Đảm bảo tương thích
+  }
+}
+function logActivity(text){
+  const t = new Date().toLocaleString('vi-VN');
+  state.logs.unshift(`[${t}] ${text}`);
+  if(state.logs.length > 200) state.logs.pop();
+  // Không saveState() ở đây để tránh vòng lặp vô hạn, saveState() sẽ gọi renderAll()
+}
+
+// HÀM UPDATE SUMMARY (V2) - ĐÃ CHỈNH SỬA ĐỂ DÙNG DATA V1
+function updateSummary() {
+  const allInvoices = state.invoices;
+  const paidInvoices = allInvoices.filter(i => i.status === 'Paid');
+  // "Chưa thanh toán" bao gồm 'Issued' (đã phát hành) và 'Overdue' (quá hạn)
+  const pendingInvoices = allInvoices.filter(i => i.status === 'Issued' || i.status === 'Overdue');
+  const draftInvoices = allInvoices.filter(i => i.status === 'Draft');
+  
+  const pendingAmount = pendingInvoices.reduce((sum, i) => sum + (i.amount - (i.discount||0) + (i.penalty||0)), 0);
+  const paidAmount = paidInvoices.reduce((sum, i) => sum + (i.amount - (i.discount||0) + (i.penalty||0)), 0);
+
+  // Cập nhật thẻ thống kê
+  $('statTotal').textContent = allInvoices.length;
+  $('statPending').textContent = pendingInvoices.length;
+  $('statPaid').textContent = paidInvoices.length;
+  $('statRevenue').textContent = formatVND(paidAmount);
+  
+  $('statPendingAmount').textContent = formatVND(pendingAmount);
+  $('statPaidAmount').textContent = formatVND(paidAmount);
+  
+  // Cập nhật số trên Tab
+  $('badgeAll').textContent = allInvoices.length;
+  $('badgePending').textContent = pendingInvoices.length;
+  $('badgePaid').textContent = paidInvoices.length;
+  $('badgeDraft').textContent = draftInvoices.length;
+  
+  // Cập nhật cảnh báo giao dịch trùng (từ V1)
+  const duplicateTx = state.transactions.filter(t=>t.flagged).length;
+  $('txAlert').style.display = duplicateTx > 0 ? 'block' : 'none';
+  $('txAlert').textContent = `Phát hiện ${duplicateTx} giao dịch có thể trùng lặp!`;
+}
+
+// HÀM RENDER BẢNG (KẾT HỢP V1 VÀ V2)
+function renderInvoices(){
+  const tbody = $('invoicesTable').querySelector('tbody');
+  tbody.innerHTML='';
+  
+  // Lấy bộ lọc chi tiết (V1)
+  const term = $('filterTerm').value;
+  const building = $('filterBuilding').value;
+  const room = $('filterRoom').value.trim().toLowerCase();
+  const dept = $('filterDept').value;
+  const mssv = $('filterMSSV').value.trim();
+  
+  const filtered = state.invoices.filter(inv => {
+    // Lọc theo Tab (V2)
+    if (state.currentFilter === 'Pending' && !(inv.status === 'Issued' || inv.status === 'Overdue')) return false;
+    if (state.currentFilter === 'Paid' && inv.status !== 'Paid') return false;
+    if (state.currentFilter === 'Draft' && inv.status !== 'Draft') return false;
+    
+    // Lọc chi tiết (V1)
+    if(term && inv.term !== term) return false;
+    if(building && inv.building !== building) return false;
+    if(room && inv.room && inv.room.toLowerCase().indexOf(room) === -1) return false;
+    if(dept && inv.dept !== dept) return false;
+    if(mssv && inv.mssv.indexOf(mssv) === -1) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px;">Không có hóa đơn nào khớp.</td></tr>`;
+  }
+  
+  for(const inv of filtered){
+    const tr = document.createElement('tr');
+    
+    // Icon cho từng loại
+    let typeIcon = 'fa-solid fa-file-invoice-dollar'; // Mặc định
+    if (inv.type === 'Tiền điện') typeIcon = 'fa-solid fa-bolt';
+    if (inv.type === 'Tiền nước') typeIcon = 'fa-solid fa-tint';
+    if (inv.type === 'Tiền phòng') typeIcon = 'fa-solid fa-house';
+
+    let statusClass = '', statusText = '';
+    switch(inv.status) {
+      case 'Paid': statusClass = 's-paid'; statusText = 'Đã thanh toán'; break;
+      case 'Issued': statusClass = 's-pending'; statusText = 'Đã phát hành'; break;
+      case 'Overdue': statusClass = 's-overdue'; statusText = 'Quá hạn'; break;
+      case 'Draft': 
+      default:
+        statusClass = 's-draft'; statusText = 'Nháp'; break;
+    }
+    
+    const finalAmount = (inv.amount || 0) - (inv.discount || 0) + (inv.penalty || 0);
+    
+    tr.innerHTML = `
+      <td><a href="#" data-id="${inv.id}" class="inv-link">${inv.id}</a></td>
+      <td>
+        <div class="student-info">
+          <strong>${inv.name}</strong>
+          <span class="small">${inv.mssv}</span>
+        </div>
+      </td>
+      <td>
+        <i class="${typeIcon}" style="margin-right: 8px; color:var(--accent);"></i>
+        ${inv.type || 'N/A'}
+      </td>
+      <td class="amount">${formatVND(finalAmount)}</td>
+      <td>${inv.due}</td>
+      <td><span class="status ${statusClass}">${statusText}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-ghost" data-action="open" data-id="${inv.id}" title="Xem/Chỉnh"><i class="fa-solid fa-pen-to-square"></i></button>
+        <button class="btn btn-ghost" data-action="pdf" data-id="${inv.id}" title="Xuất PDF"><i class="fa-solid fa-file-pdf"></i></button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+  
+  // Gắn sự kiện cho các link và nút trong bảng
+  tbody.querySelectorAll('.inv-link, [data-action="open"]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      openInvoice(el.dataset.id);
+      window.scrollTo(0, document.getElementById('invId').offsetTop - 100);
+    });
+  });
+  tbody.querySelectorAll('[data-action="pdf"]').forEach(b => {
+    b.addEventListener('click', () => alert('Mô phỏng xuất PDF cho ' + b.dataset.id));
+  });
+}
+
+// --- CÁC HÀM LOGIC TỪ V1 (GIỮ NGUYÊN) ---
+
+function renderTxList(){
+  const area = $('txList');
+  if(state.transactions.length === 0){ area.innerHTML = '<div class="small-text" style="text-align:center; padding: 20px;">Không có giao dịch</div>'; return; }
+  area.innerHTML = state.transactions.map(tx => {
+    const flags = tx.flagged ? ' 🔴 (Trùng?)' : '';
+    const matched = tx.matchedTo ? ` → ${tx.matchedTo}` : '';
+    return `<div><strong>${tx.mssv}</strong> - ${formatVND(tx.amount)} - ${tx.date}${flags}${matched}</div>`;
+  }).join('');
+}
+
+function renderLogs(){
+  if(state.logs.length === 0) {
+    $('activityLog').innerHTML = '<div class="small-text" style="text-align:center; padding: 20px;">Không có hoạt động</div>';
+    return;
+  }
+  $('activityLog').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+}
+
+function openInvoice(id){
+  const inv = state.invoices.find(i => i.id === id);
+  if(!inv) return alert('Không tìm thấy phiếu');
+  loadInvoiceToForm(inv.id);
+}
+
+function loadInvoiceToForm(id){
+  const inv = state.invoices.find(i => i.id === id);
+  if(!inv) return;
+  $('invId').value = inv.id;
+  $('invName').value = inv.name;
+  $('invMSSV').value = inv.mssv;
+  $('invType').value = inv.type || '';
+  $('invLocation').value = `${inv.building || ''} / ${inv.room || ''}`;
+  $('invDue').value = inv.due;
+  $('invAmount').value = inv.amount || 0;
+  $('invDiscount').value = inv.discount || 0;
+  $('invPenalty').value = inv.penalty || 0;
+  $('invStatus').value = inv.status;
+  $('qrArea').textContent = inv.qr ? 'QR/Link: ' + inv.qr : 'Chưa sinh QR';
+}
+
+function clearForm() {
+  $('invId').value = '(Phiếu mới)';
+  $('invName').value = '';
+  $('invMSSV').value = '';
+  $('invType').value = '';
+  $('invLocation').value = '';
+  $('invDue').value = new Date().toISOString().slice(0,10);
+  $('invAmount').value = 0;
+  $('invDiscount').value = 0;
+  $('invPenalty').value = 0;
+  $('invStatus').value = 'Draft';
+  $('qrArea').textContent = 'Chưa sinh QR';
+}
+
+// HÀM XỬ LÝ SỰ KIỆN TỪ V1
+function handle_btnNew(){
+  const id = generateId();
+  const inv = {
+    id, name: '', mssv: '',
+    term: $('filterTerm').value || '2025-Kỳ1', // Tự động điền
+    building: $('filterBuilding').value || 'Khu A', // Tự động điền
+    room: '', dept: $('filterDept').value || 'CNTT', // Tự động điền
+    type: '', amount: 0, discount: 0, penalty: 0,
+    due: new Date().toISOString().slice(0,10),
+    status: 'Draft', qr: '', sentHistory: [], edits: []
+  };
+  state.invoices.unshift(inv);
+  logActivity(`Tạo phiếu ${id} (nháp)`);
+  saveState();
+  openInvoice(id);
+  window.scrollTo(0, document.getElementById('invId').offsetTop - 100);
+}
+
+function handle_btnSave(){
+  const id = $('invId').value;
+  if(!id || id === '(Phiếu mới)') return handle_btnNew(); // Nếu là phiếu mới, tạo mới luôn
+  
+  const inv = state.invoices.find(i => i.id === id);
+  if(!inv) return alert('Không tìm thấy phiếu để lưu');
+  
+  inv.name = $('invName').value.trim();
+  inv.mssv = $('invMSSV').value.trim();
+  inv.type = $('invType').value.trim();
+  const loc = $('invLocation').value.split('/').map(s => s.trim());
+  inv.building = loc[0] || inv.building;
+  inv.room = loc[1] || inv.room;
+  inv.due = $('invDue').value;
+  inv.amount = Number($('invAmount').value) || 0;
+  inv.discount = Number($('invDiscount').value) || 0;
+  inv.penalty = Number($('invPenalty').value) || 0;
+  inv.status = $('invStatus').value;
+  inv.edits = inv.edits || [];
+  inv.edits.unshift({t: new Date().toLocaleString('vi-VN'), by: 'nhân viên', change: 'Cập nhật phiếu'});
+  logActivity(`Lưu phiếu ${id} (status: ${inv.status})`);
+  saveState();
+}
+
+function handle_btnGenQR(){
+  const id = $('invId').value;
+  if(!id || id === '(Phiếu mới)') return alert('Lưu phiếu trước khi sinh QR');
+  const inv = state.invoices.find(i => i.id === id);
+  const finalAmount = (inv.amount || 0) - (inv.discount || 0) + (inv.penalty || 0);
+  const link = `https://pay.example.com/pay?inv=${encodeURIComponent(inv.id)}&mssv=${encodeURIComponent(inv.mssv)}&amount=${finalAmount}`;
+  inv.qr = link;
+  logActivity(`Sinh QR/Link cho ${id}`);
+  saveState();
+}
+
+function handle_btnSend(){
+  const id = $('invId').value;
+  if(!id || id === '(Phiếu mới)') return alert('Lưu phiếu trước khi gửi');
+  const inv = state.invoices.find(i => i.id === id);
+  if (inv.status === 'Draft') inv.status = 'Issued'; // Tự chuyển trạng thái
+  inv.sentHistory = inv.sentHistory || [];
+  inv.sentHistory.unshift({t: new Date().toLocaleString('vi-VN'), email: inv.mssv + '@student.example'});
+  logActivity(`Gửi phiếu ${id} tới ${inv.mssv}@student.example (mô phỏng)`);
+  saveState();
+}
+
+function handle_btnMarkPaid(){
+  const id = $('invId').value;
+  if(!id || id === '(Phiếu mới)') return alert('Chưa chọn phiếu');
+  const inv = state.invoices.find(i => i.id === id);
+  inv.status = 'Paid';
+  logActivity(`Đánh dấu Đã thanh toán (thủ công) cho ${id}`);
+  saveState();
+}
+
+function handle_btnExport(){
+  const rows = [['id','name','mssv','building','room','type','amount','discount','penalty','due','status']];
+  for(const i of state.invoices) {
+    rows.push([i.id,i.name,i.mssv,i.building,i.room,i.type,i.amount,i.discount||0,i.penalty||0,i.due,i.status]);
+  }
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'invoices_export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  logActivity('Xuất CSV danh sách phiếu');
+  saveState(); // Lưu log
+}
+
+function handle_btnAddTx(){
+  const mssv = $('txMSSV').value.trim();
+  const amount = Number($('txAmount').value) || 0;
+  const date = $('txDate').value || new Date().toISOString().slice(0,10);
+  if(!mssv || amount <= 0) return alert('Nhập MSSV và số tiền hợp lệ');
+  
+  const id = 'TX' + Date.now();
+  const dup = state.transactions.find(t => t.mssv === mssv && t.amount === amount && t.date === date);
+  const tx = {id, mssv, amount, date, flagged: !!dup, matchedTo: null};
+  state.transactions.unshift(tx);
+  
+  if(dup) logActivity(`Phát hiện giao dịch trùng lặp: ${mssv} ${formatVND(amount)} ${date}`);
+  else logActivity(`Thêm giao dịch ${id}: ${mssv} ${formatVND(amount)} ${date}`);
+  
+  scanDuplicates(); // Chạy lại scan
+  saveState();
+  $('txMSSV').value = '';
+  $('txAmount').value = '';
+  $('txDate').value = '';
+}
+
+function handle_btnAutoMatch(){
+  let matched = 0;
+  for(const tx of state.transactions){
+    if(tx.matchedTo) continue; // Bỏ qua nếu đã khớp
+    
+    // Tìm hóa đơn khớp chính xác MSSV, số tiền, và chưa thanh toán
+    const finalAmount = (inv) => (inv.amount || 0) - (inv.discount || 0) + (inv.penalty || 0);
+    const inv = state.invoices.find(i => 
+      i.mssv === tx.mssv && 
+      finalAmount(i) === tx.amount && 
+      (i.status === 'Issued' || i.status === 'Overdue')
+    );
+    
+    if(inv){
+      tx.matchedTo = inv.id;
+      inv.status = 'Paid';
+      matched++;
+      logActivity(`Đối chiếu: giao dịch ${tx.id} → ${inv.id} (Đã thanh toán)`);
+    }
+  }
+  if(matched === 0) logActivity('Tự động đối chiếu: không tìm thấy khớp mới');
+  saveState();
+}
+
+function scanDuplicates(){
+  const seen = {};
+  for(const tx of state.transactions){
+    const key = `${tx.mssv}|${tx.amount}|${tx.date}`;
+    if(seen[key]){
+      tx.flagged = true;
+      seen[key].flagged = true;
+    } else {
+      seen[key] = tx;
+      tx.flagged = false; // Reset
+    }
+  }
+}
+
+// HÀM RENDER TỔNG TỪ V1
+function renderAll(){
+  updateSummary();
+  renderInvoices();
+  renderTxList();
+  renderLogs();
+  
+  // Load lại form nếu đang chọn 1 phiếu
+  const currentId = $('invId').value;
+  if(currentId && currentId !== '(Phiếu mới)') {
+    const inv = state.invoices.find(i => i.id === currentId);
+    if (inv) loadInvoiceToForm(currentId);
+    else clearForm(); // Nếu phiếu bị xóa, clear form
+  }
+}
+
+// HÀM SETUP TABS TỪ V2
+function setupTabs() {
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelector('.tab-btn.active').classList.remove('active');
+      button.classList.add('active');
+      state.currentFilter = button.dataset.status;
+      renderInvoices(); // Chỉ cần render lại bảng
+    });
+  });
+}
+
+// --- KHỞI CHẠY ỨNG DỤNG ---
+// Gắn sự kiện (V1)
+['btnNew','btnSave','btnGenQR','btnSend','btnMarkPaid','btnExport','btnAddTx','btnAutoMatch'].forEach(id => {
+  $(id).addEventListener('click', () => { window['handle_' + id](); });
+});
+// Gắn sự kiện filter (V1)
+['filterTerm','filterBuilding','filterRoom','filterDept','filterMSSV'].forEach(id => {
+  $(id).addEventListener('input', () => renderInvoices());
+});
+// Gắn sự kiện tabs (V2)
+setupTabs();
+
+// Chạy lần đầu
+loadState();
+scanDuplicates();
+renderAll();
+
+// Tự động lưu (V1)
+setInterval(() => {
+  // Chỉ lưu nếu có thay đổi (tùy chọn, hiện tại đang lưu định kỳ)
+  // console.log("Auto-saving...");
+  // saveState(); // Bỏ auto-save vì saveState() gọi renderAll() gây lag
+}, 30000);
+</script>
+
+</body>
+</html>
